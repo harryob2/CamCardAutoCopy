@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 EventCallback = Optional[Callable[[dict], None]]
+TOOLS_DIR_NAME = "tools"
+CARD_COPIES_DIR_NAME = "card copies"
 
 
 @dataclass
@@ -101,19 +103,20 @@ def _first_executable(candidates: list[str]) -> Optional[str]:
 def discover_tool_paths(base_dir: Path, overrides: Optional[dict[str, str]] = None) -> ToolPaths:
     overrides = overrides or {}
     env = os.environ
+    tools_dir = base_dir / TOOLS_DIR_NAME
 
     proxmark_cli = _first_executable([
         overrides.get("proxmark_cli", "").strip(),
         env.get("PM3_CLIENT_PATH", "").strip(),
         str((base_dir / "proxmark3-cli").resolve()),
-        str((base_dir / "proxmark3" / "client" / "proxmark3").resolve()),
+        str((tools_dir / "proxmark3" / "client" / "proxmark3").resolve()),
         "/opt/homebrew/bin/proxmark3",
         "proxmark3",
     ])
     pm3_flash_all = _first_executable([
         overrides.get("pm3_flash_all", "").strip(),
         env.get("PM3_FLASH_ALL_PATH", "").strip(),
-        str((base_dir / "proxmark3" / "pm3-flash-all").resolve()),
+        str((tools_dir / "proxmark3" / "pm3-flash-all").resolve()),
         "/opt/homebrew/bin/pm3-flash-all",
         "pm3-flash-all",
     ])
@@ -350,6 +353,8 @@ def _install_proxmark3(base_dir: Path, cb: EventCallback = None) -> bool:
         emit(cb, "log", "Proxmark3 tools already available.")
         return True
 
+    tools_dir = base_dir / TOOLS_DIR_NAME
+    tools_dir.mkdir(parents=True, exist_ok=True)
     brew = shutil.which("brew")
     if brew:
         _run_ok([brew, "install", "proxmark3"], cb=cb, timeout=2400)
@@ -357,7 +362,7 @@ def _install_proxmark3(base_dir: Path, cb: EventCallback = None) -> bool:
             emit(cb, "log", "Proxmark3 tools installed via Homebrew.")
             return True
 
-    repo_dir = base_dir / "proxmark3"
+    repo_dir = tools_dir / "proxmark3"
     if repo_dir.exists() and (repo_dir / ".git").exists():
         _run_ok(["git", "-C", str(repo_dir), "fetch", "--tags", "origin"], cb=cb, timeout=300)
         _run_ok(["git", "-C", str(repo_dir), "pull", "--ff-only"], cb=cb, timeout=600)
@@ -385,7 +390,7 @@ def _install_proxmark3(base_dir: Path, cb: EventCallback = None) -> bool:
         wrapper = base_dir / "proxmark3-cli"
         _write_executable_script(
             wrapper,
-            "#!/usr/bin/env bash\nset -euo pipefail\nexec \"$(cd \"$(dirname \"$0\")\" && pwd)/proxmark3/client/proxmark3\" \"$@\"\n",
+            "#!/usr/bin/env bash\nset -euo pipefail\nBASE_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\nLOCAL=\"$BASE_DIR/tools/proxmark3/client/proxmark3\"\nif [[ -x \"$LOCAL\" ]]; then\n  exec \"$LOCAL\" \"$@\"\nfi\nexec /opt/homebrew/bin/proxmark3 \"$@\"\n",
         )
 
     tools = discover_tool_paths(base_dir)
@@ -398,7 +403,9 @@ def _install_chameleon_cli(base_dir: Path, cb: EventCallback = None) -> bool:
         emit(cb, "log", "Chameleon CLI already available.")
         return True
 
-    repo_dir = base_dir / "ChameleonUltra"
+    tools_dir = base_dir / TOOLS_DIR_NAME
+    tools_dir.mkdir(parents=True, exist_ok=True)
+    repo_dir = tools_dir / "ChameleonUltra"
     if repo_dir.exists() and (repo_dir / ".git").exists():
         _run_ok(["git", "-C", str(repo_dir), "fetch", "--tags", "origin"], cb=cb, timeout=300)
         _run_ok(["git", "-C", str(repo_dir), "pull", "--ff-only"], cb=cb, timeout=600)
@@ -446,7 +453,7 @@ def _install_chameleon_cli(base_dir: Path, cb: EventCallback = None) -> bool:
     wrapper = base_dir / "chameleon-cli"
     _write_executable_script(
         wrapper,
-        "#!/usr/bin/env bash\nset -euo pipefail\nBASE_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\nexec \"$BASE_DIR/ChameleonUltra/software/.venv/bin/python\" \"$BASE_DIR/ChameleonUltra/software/script/chameleon_cli_main.py\" \"$@\"\n",
+        "#!/usr/bin/env bash\nset -euo pipefail\nBASE_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\nexec \"$BASE_DIR/tools/ChameleonUltra/software/.venv/bin/python\" \"$BASE_DIR/tools/ChameleonUltra/software/script/chameleon_cli_main.py\" \"$@\"\n",
     )
 
     tools = discover_tool_paths(base_dir)
@@ -712,7 +719,7 @@ def run_capture(
 
 def _cli() -> int:
     parser = argparse.ArgumentParser(description="Read-only Proxmark3 card capture automation")
-    parser.add_argument("--out-dir", default=str(Path(__file__).resolve().parent / "captures"))
+    parser.add_argument("--out-dir", default=str(Path(__file__).resolve().parent / CARD_COPIES_DIR_NAME))
     parser.add_argument("--suffix", default="auto")
     parser.add_argument("--size", default="4k", choices=["mini", "1k", "2k", "4k"])
     parser.add_argument("--no-flash", action="store_true")

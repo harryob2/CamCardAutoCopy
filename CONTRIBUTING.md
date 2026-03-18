@@ -32,5 +32,5 @@ cd <repo-root>
 ## Security Notes
 
 - Do not include real credentials or sensitive dumps in commits.
-- Treat generated artifacts in `captures/` as sensitive lab output.
+- Treat generated artifacts in `card copies/` as sensitive lab output.
 - Document any operational safety constraints when changing hardware flows.

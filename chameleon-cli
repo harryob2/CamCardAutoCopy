@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec "$BASE_DIR/ChameleonUltra/software/.venv/bin/python" "$BASE_DIR/ChameleonUltra/software/script/chameleon_cli_main.py" "$@"
+exec "$BASE_DIR/tools/ChameleonUltra/software/.venv/bin/python" "$BASE_DIR/tools/ChameleonUltra/software/script/chameleon_cli_main.py" "$@"

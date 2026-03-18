@@ -28,7 +28,7 @@ If tools are missing, the GUI shows a setup panel with two choices:
 The installer will attempt to:
 
 - install/update Proxmark3 (Homebrew and/or latest source build)
-- clone/update ChameleonUltra, create `.venv`, install Python deps, and wire `chameleon-cli`
+- clone/update ChameleonUltra under `tools/`, create `.venv`, install Python deps, and wire `chameleon-cli`
 
 ## Modes
 
@@ -49,7 +49,7 @@ The installer will attempt to:
 
 Each run is saved under:
 
-- `<repo-root>/captures/capture-YYYYMMDD-HHMMSS/`
+- `<repo-root>/card copies/capture-YYYYMMDD-HHMMSS/`
 
 Typical files:
 
@@ -65,6 +65,6 @@ Typical files:
 
 Recovered keys are cached to:
 
-- `<repo-root>/captures/known_keys_cache.txt`
+- `<repo-root>/card copies/known_keys_cache.txt`
 
 Future runs automatically reuse these keys first.

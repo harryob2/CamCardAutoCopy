@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import pm3_capture_backend as backend
 
 CONNECTION_REFRESH_SECONDS = 2.0
+CARD_COPIES_DIR_NAME = "card copies"
 
 
 HTML = """<!doctype html>
@@ -200,7 +201,7 @@ HTML = """<!doctype html>
 class AppState:
     def __init__(self, base_dir: Path) -> None:
         self.base_dir = base_dir
-        self.out_dir = base_dir / "captures"
+        self.out_dir = base_dir / CARD_COPIES_DIR_NAME
         self.out_dir.mkdir(parents=True, exist_ok=True)
         self.tool_config_file = base_dir / "tool_paths.json"
         self.tool_overrides = self._load_tool_overrides()

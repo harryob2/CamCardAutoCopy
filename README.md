@@ -35,7 +35,8 @@ Two user-facing modes are available in the GUI:
 - `run_pm3_capture_gui.command`: macOS launcher script.
 - `proxmark3-cli`: Wrapper entrypoint for Proxmark client.
 - `chameleon-cli`: Wrapper entrypoint for Chameleon CLI Python entrypoint.
-- `captures/`: Generated run artifacts.
+- `card copies/`: Generated run artifacts.
+- `tools/`: Local Proxmark3 and ChameleonUltra checkouts used by the installer.
 - `tool_paths.json`: Persisted local tool path overrides (generated).
 - `PM3_CAPTURE_README.md`: Legacy short guide (superseded by this README).
 - `docs/screenshots/`: README screenshot assets.
@@ -51,7 +52,7 @@ flowchart TD
   C --> E[pm3_capture_backend.install_missing_tools]
   D --> F[Proxmark3 CLI]
   D --> G[Chameleon CLI in TTY]
-  D --> H[captures/capture-*/ artifacts]
+  D --> H["card copies/capture-*/ artifacts"]
   C --> I[tool_paths.json]
 ```
 
@@ -109,7 +110,7 @@ Tool discovery is centralized in `discover_tool_paths()` and checks in this orde
 - `CHAMELEON_CLI_PATH`
 3. Local wrapper paths in repo:
 - `./proxmark3-cli`
-- `./proxmark3/pm3-flash-all`
+- `./tools/proxmark3/pm3-flash-all`
 - `./chameleon-cli`
 4. Common/system locations and PATH (`/opt/homebrew/bin/...`, `proxmark3`, etc).
 
@@ -127,7 +128,7 @@ Installer entrypoint: `install_missing_tools()`.
 Attempts:
 
 1. Homebrew install (`brew install proxmark3`) if `brew` exists.
-2. Repo clone/update (`RfidResearchGroup/proxmark3`).
+2. Repo clone/update (`RfidResearchGroup/proxmark3`) into `tools/proxmark3`.
 3. Build via `make -j4`.
 4. Writes/updates local `proxmark3-cli` wrapper.
 
@@ -135,8 +136,8 @@ Attempts:
 
 Attempts:
 
-1. Repo clone/update (`RfidResearchGroup/ChameleonUltra`).
-2. Create Python venv at `ChameleonUltra/software/.venv`.
+1. Repo clone/update (`RfidResearchGroup/ChameleonUltra`) into `tools/ChameleonUltra`.
+2. Create Python venv at `tools/ChameleonUltra/software/.venv`.
 3. Install dependencies from `script/requirements.txt`.
 4. Writes/updates local `chameleon-cli` wrapper.
 
@@ -159,7 +160,7 @@ Attempts:
 
 Each run creates:
 
-- `captures/capture-YYYYMMDD-HHMMSS/`
+- `card copies/capture-YYYYMMDD-HHMMSS/`
 
 Typical files:
 
@@ -173,7 +174,7 @@ Typical files:
 
 Shared cache:
 
-- `captures/known_keys_cache.txt`
+- `card copies/known_keys_cache.txt`
 
 ### `capture_report.json` contents
 

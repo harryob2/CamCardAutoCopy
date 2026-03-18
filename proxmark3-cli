@@ -1,3 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOCAL="$BASE_DIR/tools/proxmark3/client/proxmark3"
+if [[ -x "$LOCAL" ]]; then
+  exec "$LOCAL" "$@"
+fi
 exec /opt/homebrew/bin/proxmark3 "$@"
